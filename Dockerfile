@@ -1,4 +1,4 @@
-ARG BASE_IMAGE=hub.opensciencegrid.org/opensciencegrid/software-base:25-el9-release
+ARG BASE_IMAGE=hub.opensciencegrid.org/opensciencegrid/software-base:26-el9-release
 FROM ${BASE_IMAGE}
 ARG BASE_IMAGE
 
@@ -46,12 +46,14 @@ RUN  dnf install -y cuda-toolkit-13.2.0-1
 RUN yum install -y https://linuxsoft.cern.ch/wlcg/centos7/x86_64/wlcg-repo-1.0.0-1.el7.noarch.rpm
 RUN yum install -y https://linuxsoft.cern.ch/wlcg/el9/x86_64/wlcg-repo-1.0.0-1.el9.noarch.rpm 
 RUN yum install -y HEP_OSlibs
-RUN yum install -y condor-25.0.8-1.el9
 RUN yum install -y python3-pip
+RUN yum install -y condor-26.0.1-1.el9
 
 RUN yum-config-manager --add-repo https://download.docker.com/linux/centos/docker-ce.repo
 RUN yum install -y docker-ce-cli
-RUN yum install -y https://mirror.grid.uchicago.edu/pub/mwt2/sw/el9/mwt2-sysview-worker-2.0.19-1.el9.noarch.rpm
+
+RUN yum-config-manager --add-repo https://mirror.grid.uchicago.edu/pub/mwt2/sw/el9
+RUN yum install -y --nogpgcheck mwt2-sysview-worker
 
 COPY condor/*.conf /etc/condor/config.d/
 COPY supervisor/* /etc/supervisord.d/
@@ -64,7 +66,8 @@ COPY prometheus/exporter.py /app/
 
 RUN pip install prometheus_client
 
-RUN pip install python3-memcached
+RUN yum install -y python3-memcached
+RUN yum install -y python3-redis
 RUN chmod 755 /usr/local/sbin/condor_node_check.sh
 
 # Igor's wrapper for singularity to make things work inside of K8S, requires OASIS CVMFS
