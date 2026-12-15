@@ -63,6 +63,7 @@ def main():
         parser.add_argument('--name', action='append')
         parser.add_argument('--env', '-e', action='append')
         parser.add_argument('--volume', action='append')
+        parser.add_argument('--mount', action='append')  # HTCondor 26 passes DOCKER_MOUNT_VOLUMES as --mount
         parser.add_argument('--device', action='append')
         parser.add_argument('--workdir', action='append')
         parser.add_argument('--user', action='append')
